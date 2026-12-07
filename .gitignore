@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+local/
+work/
+target/
+*.zip
+*.rar
+*.7z
+*.jar
+.env
+.env.*
