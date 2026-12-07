@@ -33,7 +33,7 @@ public class StudentTest {
 }
 ```
 
-**复盘**　Gemini 接力时，单补日历交集曾新增 2 个严格检出、丢失 1 个。追查丢失项后又补了免费换座时仍优先全程同座的断言。完整候选最终新增 2、丢失 0。
+**复盘**　Gemini 接力时，单补日历交集曾新增 2 个严格检出、丢失 1 个。追查丢失项后又补了免费换座时仍优先全程同座的断言。完整候选最终新增 2、丢失 0。新增项在基线中是 `TIMED_OUT`，所以严格 `KILLED` 增加 2，`detected` 仍为 2,624。
 
 ## order-refund · 余下的两分钱给谁
 
@@ -87,4 +87,4 @@ python skills/developer-testing-contest/scripts/audit_gaps.py --jacoco local/rai
 python skills/developer-testing-contest/scripts/compare_pit.py local/rail-baseline/mutations.xml local/rail-candidate/mutations.xml --format summary --require-improvement
 ```
 
-候选通过 PIT 检查后，核对分支变化并按[交付验收](../skills/developer-testing-contest/references/delivery.md)检查实际 Java 和 ZIP。只有复跑同一份完整版本时才使用表中测试数。计分以当题正式规则和平台记录为准。
+接力时可用[候选交接与复核](../skills/developer-testing-contest/references/handoff.md)追查丢失项和其他候选独有的检出。候选通过 PIT 检查后，核对分支变化并按[交付验收](../skills/developer-testing-contest/references/delivery.md)检查实际 Java 和 ZIP。只有复跑同一份完整版本时才使用表中测试数。计分以当题正式规则和平台记录为准。

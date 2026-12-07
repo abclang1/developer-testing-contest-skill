@@ -114,6 +114,39 @@ class CheckTests(unittest.TestCase):
         self.assertEqual(1, result["new_errors"])
         self.assertEqual("REJECT_NEW_ERRORS", result["recommendation"])
 
+    def test_summary_separates_abnormal_transitions_and_preserves_killing_test_attribution(self):
+        """Show actionable changes even when ordinary transitions fill the text limit."""
+        before, baseline_meta = read_report_details(self.pit(
+            "before.xml",
+            mutation(1, "NO_COVERAGE"),
+            mutation(2, "SURVIVED"),
+            mutation(3, "TIMED_OUT"),
+            mutation(4, "NO_COVERAGE"),
+        ))
+        after, candidate_meta = read_report_details(self.pit(
+            "after.xml",
+            mutation(1, "SURVIVED"),
+            mutation(2, "RUN_ERROR"),
+            mutation(3, "KILLED", killing_test="StudentTest.sameSeat"),
+            mutation(4, "SURVIVED"),
+        ))
+        result = compare(before, after, baseline_meta, candidate_meta)
+        self.assertEqual(1, result["newly_killed"])
+        self.assertEqual(1, result["detected_delta"])
+        summary = format_summary(result, max_changes=1)
+        self.assertIn("[ERROR AND TIMEOUT TRANSITIONS (1/1)]", summary)
+        self.assertIn("SURVIVED -> RUN_ERROR", summary)
+        self.assertIn("[OTHER TRANSITIONS (1/2)]", summary)
+        self.assertIn("candidate test: StudentTest.sameSeat", summary)
+
+    def test_timeout_to_killed_can_leave_detected_unchanged(self):
+        before = read_report(self.pit("before.xml", mutation(1, "TIMED_OUT")))
+        after = read_report(self.pit("after.xml", mutation(1, "KILLED")))
+        result = compare(before, after)
+        self.assertEqual(1, result["newly_killed"])
+        self.assertEqual(0, result["detected_delta"])
+        self.assertIn("detected_delta=+0", format_summary(result))
+
     def test_different_pit_sets_do_not_get_a_net_score(self):
         before = read_report(self.pit("before.xml", mutation(1, "KILLED")))
         after = read_report(self.pit("after.xml", mutation(2, "KILLED")))

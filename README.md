@@ -27,7 +27,8 @@
 ### 核心文档与示例
 
 - [Skill 入口](skills/developer-testing-contest/SKILL.md)
-- [补强与复测手册（含 DeepSeek / Gemini 复盘）](skills/developer-testing-contest/references/workflow.md)
+- [补强与复测手册](skills/developer-testing-contest/references/workflow.md)
+- [多模型接力与候选复核（含 DeepSeek / Gemini 实战经验）](skills/developer-testing-contest/references/handoff.md)
 - [交付验收操作](skills/developer-testing-contest/references/delivery.md)
 - [2026 开发者国赛真题演示](examples/2026-finals.md)
 

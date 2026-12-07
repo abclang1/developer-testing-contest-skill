@@ -18,7 +18,7 @@ python skills/developer-testing-contest/scripts/verify_submission.py --project l
 | ZIP | 检查路径、文件与目录冲突、符号链接、重名、CRC 和多套一层目录。默认拒绝常见 IDE、版本库文件及嵌套压缩包。`--only-test` 同时检查工程与 ZIP 的 src/test 下有无其他 Java |
 | 静态筛查 | 默认检查 main、@Disabled 和常见字节码干预 API。按题面选用 `--forbid-nested`、`--forbid-mockito`、`--forbid-reflection`、`--max-java-bytes`、`--max-zip-bytes`。正则筛查不能证明代码完全合规 |
 
-若当题允许 main、@Disabled 或额外归档文件，按需使用 `--allow-main`、`--allow-disabled`、`--allow-junk`。静态成功输出 `STATIC`。核实工程与 ZIP 同一版本后才解压可信题包。脚本不执行构建，也无法单凭目录相同证明报告由最终测试生成。
+若当题允许 main、@Disabled 或额外归档文件，按需使用 `--allow-main`、`--allow-disabled`、`--allow-junk`。静态成功输出 `STATIC`。核实工程与 ZIP 同一版本后才解压可信题包。脚本不执行构建。报告与最终 Java 的对应证据按[候选交接与复核](handoff.md)记录。
 
 ## 2. 在两个全新目录复跑
 

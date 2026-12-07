@@ -162,6 +162,7 @@ def compare(baseline, candidate, baseline_meta=None, candidate_meta=None):
     summary["newly_killed"] = newly_killed
     summary["lost_killed"] = lost_killed
     summary["net_killed"] = newly_killed - lost_killed
+    summary["detected_delta"] = summary["candidate_detected"] - summary["baseline_detected"]
     summary["new_errors"] = new_errors
     summary["new_timeouts"] = new_timeouts
     summary["lost_changes"] = [c for c in changes if c["before"] == "KILLED"]
@@ -207,35 +208,34 @@ def format_summary(result: dict, max_changes: int = 40) -> str:
 
     lines.append(
         f"Delta            : +{result['newly_killed']} newly killed, -{result['lost_killed']} lost "
-        f"(net {result['net_killed']:+d}) | new_errors={result['new_errors']}, new_timeouts={result['new_timeouts']}, "
+        f"(net {result['net_killed']:+d}) | detected_delta={result['detected_delta']:+d}, "
+        f"new_errors={result['new_errors']}, new_timeouts={result['new_timeouts']}, "
         f"candidate_errors={result['candidate_errors']}"
     )
-    if result["lost_changes"]:
-        lines.append("\n[LOST KILLED]")
-        for c in result["lost_changes"][:max_changes]:
-            ident = c["identity"]
-            kt = f" (was killed by {c['baseline_killing_test']})" if c.get("baseline_killing_test") else ""
-            lines.append(
-                f"  {c['before']} -> {c['after']} | {ident['class_name']}:{ident['line']} "
-                f"{ident['method']} <{ident['mutator'].rsplit('.', 1)[-1]}> {ident['description']}{kt}"
-            )
-    gained = [c for c in result["changes"] if c["after"] == "KILLED"]
-    if gained:
-        lines.append(f"\n[NEWLY KILLED ({len(gained)})]")
-        for c in gained[:max_changes]:
-            ident = c["identity"]
-            lines.append(
-                f"  {c['before']} -> {c['after']} | {ident['class_name']}:{ident['line']} "
-                f"{ident['method']} <{ident['mutator'].rsplit('.', 1)[-1]}> {ident['description']}"
-            )
     other = [c for c in result["changes"] if c["before"] != "KILLED" and c["after"] != "KILLED"]
-    if other:
-        lines.append(f"\n[OTHER TRANSITIONS ({len(other)})]")
-        for c in other[:max_changes]:
-            ident = c["identity"]
+    abnormal_statuses = ERROR_STATUSES | {"TIMED_OUT"}
+    groups = (
+        ("LOST KILLED", result["lost_changes"]),
+        ("ERROR AND TIMEOUT TRANSITIONS", [c for c in other if c["after"] in abnormal_statuses]),
+        ("NEWLY KILLED", [c for c in result["changes"] if c["after"] == "KILLED"]),
+        ("OTHER TRANSITIONS", [c for c in other if c["after"] not in abnormal_statuses]),
+    )
+    for title, changes in groups:
+        if not changes:
+            continue
+        shown = changes[:max_changes]
+        lines.append(f"\n[{title} ({len(shown)}/{len(changes)})]")
+        for change in shown:
+            identity = change["identity"]
+            attribution = ""
+            if change.get("baseline_killing_test"):
+                attribution += f" (baseline test: {change['baseline_killing_test']})"
+            if change.get("candidate_killing_test"):
+                attribution += f" (candidate test: {change['candidate_killing_test']})"
             lines.append(
-                f"  {c['before']} -> {c['after']} | {ident['class_name']}:{ident['line']} "
-                f"{ident['method']} <{ident['mutator'].rsplit('.', 1)[-1]}>"
+                f"  {change['before']} -> {change['after']} | {identity['class_name']}:{identity['line']} "
+                f"{identity['method']} <{identity['mutator'].rsplit('.', 1)[-1]}> "
+                f"{identity['description']}{attribution}"
             )
     return "\n".join(lines)
 
